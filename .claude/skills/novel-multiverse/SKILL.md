@@ -1,6 +1,6 @@
 ---
 name: novel-multiverse
-description: 인터랙티브 분기 소설(평행우주 콘셉트)을 집필하는 워크플로우. 사용자가 소설 아이디어·시놉시스를 주면 기획 인터뷰로 세계관·인물·분기점을 확정하고, 스토리 바이블 기반으로 장면 단위 Twee 소설을 집필한 뒤 브라우저에서 플레이되는 단일 HTML로 빌드하며, 완성작은 BOOK 파이프라인(SANGUKMA/BOOK) 원고로 내보내 게임북 또는 정본 소설 인쇄용 PDF까지 잇는다. "소설 써줘", "인터랙티브 소설", "분기 소설", "평행우주 소설", "이어서 써줘", "책으로 만들어줘" 요청 시 사용.
+description: 인터랙티브 분기 소설(평행우주 콘셉트)을 집필하는 워크플로우. 사용자가 소설 아이디어·시놉시스를 주면 기획 인터뷰로 세계관·인물·분기점을 확정하고, 스토리 바이블 기반으로 장면 단위 Twee 소설을 집필한 뒤 브라우저에서 플레이되는 단일 HTML로 빌드하며, 완성작은 내장 출판기로 표지·목차·장 간지를 갖춘 게임북 또는 정본 소설 인쇄용 PDF까지 직접 만든다. "소설 써줘", "인터랙티브 소설", "분기 소설", "평행우주 소설", "이어서 써줘", "책으로 만들어줘" 요청 시 사용.
 ---
 
 # novel-multiverse — 평행우주 인터랙티브 소설 집필 워크플로우
@@ -29,7 +29,7 @@ novel/
 ```
 [1] 기획 인터뷰 → [2] 바이블·아웃라인 확정 → [3] 장면 집필(반복) → [4] 빌드 → [5] 이어쓰기
                                                                       │
-                                            [6] 책으로 출판 (BOOK 파이프라인) ← 소설 완성 후
+                                            [6] 책으로 출판 (내장 조판·PDF) ← 소설 완성 후
 ```
 
 ## 1. 기획 인터뷰 — 쓰기 전에 묻는다
@@ -118,59 +118,54 @@ python3 .claude/skills/novel-multiverse/scripts/build_html.py novel/story.twee -
 2. 어디까지 썼고 다음에 무엇을 쓸 차례인지 한 문단으로 요약해 보여준 뒤 집필한다.
 3. 새로 확정된 설정(새 인물, 새 규칙)이 생기면 본문과 함께 바이블도 갱신한다.
 
-## 6. 책으로 출판 — BOOK 파이프라인 연동
+## 6. 책으로 출판 — 내장 조판·PDF
 
-"책으로 만들어줘", "PDF로 출판", "인쇄용으로" 요청이 오면 완성된 소설을
-[SANGUKMA/BOOK](https://github.com/SANGUKMA/BOOK) 메타 템플릿(집필부
-`bookwriter/` → 편집부 `BookTemplate/` → 인쇄용 PDF)의 원고 형식으로 내보낸다.
+"책으로 만들어줘", "PDF로 출판", "인쇄용으로" 요청이 오면 이 스킬에 내장된
+출판기(`scripts/publish_book.py`)로 표지·속표지·목차·장 간지·본문을 갖춘
+인쇄용 PDF를 만든다. 외부 도구 설치 없이 파이썬 표준 라이브러리 + 컴퓨터에
+이미 있는 Chrome/Edge로 동작한다.
 
-### 6-1. BOOK 저장소 확인
+### 6-1. 출판 사양을 먼저 묻는다
 
-작업 폴더 근처에 BOOK 저장소가 있는지 확인하고, 없으면 클론을 안내한다:
+세 가지를 사용자에게 확인한다.
 
-```bash
-git clone https://github.com/SANGUKMA/BOOK.git
-```
+- **책 형태**
+  - **게임북** (`--mode gamebook`, 기본) — 분기를 그대로 살린 책. 모든 절에
+    번호가 붙고 선택지는 "N번으로" 안내가 된다. 종이책에서도 평행우주를 여행한다.
+  - **정본 소설** (`--mode route`) — 여러 갈래 중 정본 루트 하나를 골라 선형
+    소설로 만든다. 루트는 사용자와 함께 고른 뒤 패시지 이름을 순서대로 적은
+    파일(`novel/route.txt`, 한 줄에 하나)로 저장한다.
+- **판형** — `--size a5`(148×210, 기본) · `sinkuk`(신국판 152×225) · `b6`(128×188)
+- **제목·저자·표지** — 제목은 StoryTitle 기본값, 저자는 `--author`. 표지 이미지가
+  있으면 `--cover 파일`, 없으면 타이포 표지를 자동 생성한다.
 
-BOOK의 요구 도구(Node.js 24+, Python 3.10+, pandoc, typst)는 BOOK의 README를
-따른다. 설치는 안내만 하고, 사용자 승인 없이 시스템에 설치하지 않는다.
-
-### 6-2. 출판 형태를 먼저 묻는다
-
-분기 소설은 두 가지 책이 될 수 있다. 사용자에게 고르게 한다.
-
-- **게임북** (`--mode gamebook`) — 분기를 그대로 살린 책. 모든 패시지에 번호가
-  붙고 선택지는 "N번으로 가시오"가 된다. 종이책에서도 평행우주를 여행한다.
-- **정본 소설** (`--mode route`) — 여러 갈래 중 정본 루트 하나를 골라 선형
-  소설로 만든다. 루트는 사용자와 함께 고른 뒤 패시지 이름을 순서대로 적은
-  루트 파일로 저장한다(한 줄에 하나).
-
-### 6-3. 원고 내보내기
+### 6-2. 출판 실행
 
 ```bash
-# 게임북
-python3 .claude/skills/novel-multiverse/scripts/export_book.py \
-  novel/story.twee -o <BOOK저장소>/bookwriter/manuscripts/<책이름>
+# 게임북 (기본)
+python3 .claude/skills/novel-multiverse/scripts/publish_book.py \
+  novel/story.twee -o novel/build/책.pdf --author "저자 이름"
 
-# 정본 소설
-python3 .claude/skills/novel-multiverse/scripts/export_book.py \
-  novel/story.twee -o <BOOK저장소>/bookwriter/manuscripts/<책이름> \
-  --mode route --route novel/route.txt
+# 정본 소설, 신국판
+python3 .claude/skills/novel-multiverse/scripts/publish_book.py \
+  novel/story.twee -o novel/build/책.pdf --author "저자 이름" \
+  --mode route --route novel/route.txt --size sinkuk
 ```
 
-- 장 구분은 패시지 명명 규약(`1-1 …`의 앞 숫자, `엔딩-` 접두)을 그대로 따라
-  `NN-chapter.md` + `book.json`(BOOK 집필부 매니페스트)으로 나온다.
-- 화면용 깜빡임 표기(`<span class="signal">`)는 인쇄용 굵은 글씨로 자동 변환된다.
-- 내보낸 뒤 제목·저자 등 `book.json`의 빈 항목을 사용자에게 받아 채운다.
+- 장 구분은 패시지 명명 규약(`1-1 …`의 앞 숫자, `엔딩-` 접두)을 그대로 따른다.
+- 화면용 깜빡임 표기(`<span class="signal">`)는 인쇄용 강조로 자동 변환된다.
+- PDF 엔진은 자동 선택된다: `weasyprint`가 설치돼 있으면 **쪽번호 포함**으로
+  뽑고, 아니면 Chrome/Edge/Chromium 헤드리스 인쇄(쪽번호 없음), 둘 다 없으면
+  인쇄용 HTML을 만들어 주고 브라우저 인쇄(Ctrl+P → PDF로 저장)를 안내한다.
+  브라우저 경로가 특이하면 `--chrome <경로>`로 지정한다.
+- 출력 옆에 인쇄용 HTML 사본(`*.print.html`)도 남으므로, 조판을 미세 조정하고
+  싶으면 이 HTML의 CSS를 고쳐 다시 인쇄하면 된다.
 
-### 6-4. 이후는 BOOK 워크플로우를 따른다
+### 6-3. 결과 확인
 
-BOOK 저장소 폴더에서 `claude`를 열면 그쪽 CLAUDE.md가 이어받는다:
-`/book-status`(단계 확인) → 집필부 `/run --polish`(교정 게이트) →
-`/book-handoff`(편집부 이관) → `/book-illustrate`(표지·삽화) →
-`/book-build`(최종 PDF). **원고의 단일 원천 규칙에 주의** — 내보낸 뒤 본문을
-고칠 일이 생기면 twee를 고쳐 다시 내보내거나, 이후 관리를 BOOK 쪽
-`manuscripts/`로 완전히 옮기는지 사용자와 정한다(양쪽에서 각자 고치면 갈라진다).
+생성된 PDF를 열어 표지 → 차례 → 장 간지 → 본문 순서와 분기 번호 연결
+(게임북)을 사용자와 함께 확인한다. 수정할 내용이 있으면 **원고의 단일 원천인
+`novel/story.twee`를 고치고 다시 출판한다** — PDF나 HTML을 직접 고치지 않는다.
 
 ## 하지 않는 것
 
