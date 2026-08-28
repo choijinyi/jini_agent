@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Twee → 단일 HTML 플레이어 빌더.
 
-retro-multiverse 워크플로우가 생성한 Twee 파일(부분집합)을 브라우저에서 바로
+novel-multiverse 스킬이 생성한 Twee 소설(부분집합)을 브라우저에서 바로
 플레이할 수 있는 자기완결 HTML 하나로 컴파일한다. 의존성은 파이썬 표준
 라이브러리뿐이다.
 
@@ -50,7 +50,7 @@ def parse_twee(text):
             buf.append(line)
     flush()
 
-    title = passages.pop("StoryTitle", "").strip() or "Interactive Retrospective"
+    title = passages.pop("StoryTitle", "").strip() or "Interactive Story"
     start = None
     data_raw = passages.pop("StoryData", None)
     if data_raw:
