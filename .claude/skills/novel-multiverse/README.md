@@ -42,13 +42,25 @@ cp -r .claude/skills/novel-multiverse ~/.claude/skills/
 python3 .claude/skills/novel-multiverse/scripts/build_html.py novel/story.twee -o novel/build/story.html
 ```
 
+5. **책으로 출판** — 완성된 소설을 [SANGUKMA/BOOK](https://github.com/SANGUKMA/BOOK)
+   메타 템플릿(집필 → 조판 → 인쇄용 PDF)의 원고 형식으로 내보낸다.
+   분기를 살린 **게임북**("N번으로 가시오")과 정본 루트 하나를 고른
+   **선형 소설** 두 모드를 지원한다. 이후 표지·조판·PDF는 BOOK 저장소의
+   `/book-handoff` → `/book-build`가 맡는다.
+
+```bash
+python3 .claude/skills/novel-multiverse/scripts/export_book.py \
+  novel/story.twee -o <BOOK저장소>/bookwriter/manuscripts/내소설        # 게임북
+```
+
 ## 구성
 
 ```
 .claude/skills/novel-multiverse/
 ├── SKILL.md                 # 워크플로우 본문 — Claude가 따르는 절차와 규칙
 ├── scripts/
-│   └── build_html.py        # Twee → 단일 HTML 플레이어 컴파일러 (표준 라이브러리만)
+│   ├── build_html.py        # Twee → 단일 HTML 플레이어 컴파일러 (표준 라이브러리만)
+│   └── export_book.py       # Twee → BOOK(bookwriter) 원고 내보내기 (게임북/정본 루트)
 └── templates/
     ├── example.twee         # 구조 예시 — 1장 + 분기 2개 + 결말 2개짜리 미니 소설
     └── bible.md             # 스토리 바이블 빈 양식
